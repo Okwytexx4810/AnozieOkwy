@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Student Portal{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <h2>Dashboard</h2>
+    <p class="text-center mb-2" style="font-size: 1.2rem; color: #2563eb;">
+        Welcome, <strong>{{ user_name }}</strong>!
+    </p>
+    
+    <div class="user-info">
+        <div class="info-card">
+            <h3>Full Name</h3>
+            <p>{{ user_name }}</p>
+        </div>
+        
+        <div class="info-card">
+            <h3>Email Address</h3>
+            <p>{{ user_email }}</p>
+        </div>
+        
+        <div class="info-card">
+            <h3>Country</h3>
+            <p>{{ user_country }}</p>
+        </div>
+        
+        <div class="info-card">
+            <h3>Roll Number</h3>
+            <p>{{ user_roll_no }}</p>
+        </div>
+    </div>
+    
+    <div class="text-center">
+        <a href="{{ url_for('logout') }}" class="btn btn-secondary">Logout</a>
+    </div>
+</div>
+
+{% endblock %}

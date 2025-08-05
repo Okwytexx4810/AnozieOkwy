@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Student Portal{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <nav class="container">
+            <a href="{{ url_for('index') }}" class="logo">Student Portal</a>
+            <ul class="nav-links">
+                {% if session.user_id %}
+                    <li><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+                    <li><a href="{{ url_for('logout') }}">Logout</a></li>
+                {% else %}
+                    <li><a href="{{ url_for('login') }}">Login</a></li>
+                    <li><a href="{{ url_for('register') }}">Register</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="flash-message flash-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <main>
+        <div class="container">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <script>
+        // Auto-hide flash messages after 5 seconds
+        setTimeout(function() {
+            const flashMessages = document.querySelectorAll('.flash-message');
+            flashMessages.forEach(function(message) {
+                message.style.animation = 'slideIn 0.3s ease reverse';
+                setTimeout(function() {
+                    message.remove();
+                }, 300);
+            });
+        }, 5000);
+
+        // Password validation functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const passwordInput = document.getElementById('password');
+            if (passwordInput) {
+                const feedback = document.getElementById('password-feedback');
+                const requirements = {
+                    length: document.getElementById('length-req'),
+                    uppercase: document.getElementById('uppercase-req'),
+                    lowercase: document.getElementById('lowercase-req'),
+                    number: document.getElementById('number-req'),
+                    special: document.getElementById('special-req')
+                };
+
+                // Add strength bar
+                const strengthBar = document.createElement('div');
+                strengthBar.className = 'password-strength-bar';
+                strengthBar.innerHTML = '<div class="password-strength-fill"></div>';
+                feedback.appendChild(strengthBar);
+
+                passwordInput.addEventListener('input', function() {
+                    const password = this.value;
+                    validatePassword(password, feedback, requirements);
+                });
+            }
+        });
+
+        function validatePassword(password, feedback, requirements) {
+            const checks = {
+                length: password.length >= 8,
+                uppercase: /[A-Z]/.test(password),
+                lowercase: /[a-z]/.test(password),
+                number: /\d/.test(password),
+                special: /[!@#$%^&*(),.?":{}|<>]/.test(password)
+            };
+
+            // Update requirement indicators
+            Object.keys(checks).forEach(key => {
+                if (requirements[key]) {
+                    if (checks[key]) {
+                        requirements[key].classList.add('met');
+                    } else {
+                        requirements[key].classList.remove('met');
+                    }
+                }
+            });
+
+            // Calculate strength
+            const metRequirements = Object.values(checks).filter(Boolean).length;
+            let strength = 'weak';
+            let message = 'Weak password';
+            let strengthClass = 'strength-weak';
+
+            if (metRequirements >= 4) {
+                strength = 'medium';
+                message = 'Medium strength password';
+                strengthClass = 'strength-medium';
+            }
+            if (metRequirements === 5) {
+                strength = 'strong';
+                message = 'Strong password';
+                strengthClass = 'strength-strong';
+            }
+
+            // Update feedback
+            if (password.length > 0) {
+                feedback.textContent = message;
+                feedback.className = `password-feedback ${strength}`;
+
+                // Update strength bar
+                const strengthBar = feedback.querySelector('.password-strength-bar');
+                if (strengthBar) {
+                    strengthBar.className = `password-strength-bar ${strengthClass}`;
+                }
+            } else {
+                feedback.textContent = '';
+                feedback.className = 'password-feedback';
+            }
+        }
+
+        // Password toggle functionality for login page
+        const passwordToggle = document.getElementById('password-toggle');
+        const passwordField = document.getElementById('password');
+
+        if (passwordToggle && passwordField) {
+            passwordToggle.addEventListener('click', function() {
+                const toggleText = this.querySelector('.toggle-text');
+
+                if (passwordField.type === 'password') {
+                    passwordField.type = 'text';
+                    toggleText.textContent = 'Hide';
+                } else {
+                    passwordField.type = 'password';
+                    toggleText.textContent = 'Show';
+                }
+            });
+        }
+
+        // Password toggle functionality for register page
+        const passwordToggleRegister = document.getElementById('password-toggle-register');
+        const passwordFieldRegister = document.getElementById('password');
+
+        if (passwordToggleRegister && passwordFieldRegister) {
+            passwordToggleRegister.addEventListener('click', function() {
+                const toggleText = this.querySelector('.toggle-text');
+
+                if (passwordFieldRegister.type === 'password') {
+                    passwordFieldRegister.type = 'text';
+                    toggleText.textContent = 'Hide';
+                } else {
+                    passwordFieldRegister.type = 'password';
+                    toggleText.textContent = 'Show';
+                }
+            });
+        }
+    </script>
+</body>
+</html>
+<footer>
+
+    <p>© 2025 Student Portal. All rights reserved.</p>
+</footer>

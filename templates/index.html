@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome - Student Portal{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>WELCOME!</h1>
+    <p>to the Student Portal</p>
+    <p>Register or login to access your dashboard</p>
+    
+    <div class="hero-buttons">
+        <a href="{{ url_for('login') }}" class="btn">Login</a>
+        <a href="{{ url_for('register') }}" class="btn btn-secondary">Register</a>
+    </div>
+</section>
+
+{% endblock %}
